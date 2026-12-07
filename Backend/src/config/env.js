@@ -49,9 +49,23 @@ if (isSrvUri && hosts.includes(':')) {
   throw new Error('Invalid MONGODB_URI configuration. mongodb+srv:// URIs must not specify a port.');
 }
 
+const jwtSecret = process.env.JWT_SECRET;
+
+if (!jwtSecret || jwtSecret.length < 32) {
+  throw new Error('Invalid JWT_SECRET configuration. Set a secret containing at least 32 characters.');
+}
+
+const jwtExpiresIn = Number(process.env.JWT_EXPIRES_IN ?? '86400');
+
+if (!Number.isSafeInteger(jwtExpiresIn) || jwtExpiresIn < 1) {
+  throw new Error('Invalid JWT_EXPIRES_IN configuration. Provide a positive number of seconds.');
+}
+
 export const env = {
   port,
   nodeEnv,
   frontendUrl,
   mongodbUri,
+  jwtSecret,
+  jwtExpiresIn,
 };
