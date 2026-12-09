@@ -7,16 +7,19 @@ export function notFoundHandler(req, res, next) {
 }
 
 export function errorHandler(err, req, res, next) {
+  const candidateStatusCode = err.statusCode ?? err.status;
   const statusCode =
-    Number.isInteger(err.statusCode) &&
-    err.statusCode >= 400 &&
-    err.statusCode < 600
-      ? err.statusCode
+    Number.isInteger(candidateStatusCode) &&
+    candidateStatusCode >= 400 &&
+    candidateStatusCode < 600
+      ? candidateStatusCode
       : 500;
 
-  const message = statusCode === 500
-    ? 'Internal server error'
-    : err.message || 'Request failed.';
+  const message = err.type === 'entity.parse.failed'
+    ? 'Malformed JSON request body.'
+    : statusCode === 500
+      ? 'Internal server error'
+      : err.message || 'Request failed.';
 
   if (statusCode === 500) {
     // Avoid logging raw errors that may contain database URLs or request secrets.

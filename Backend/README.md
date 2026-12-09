@@ -47,3 +47,9 @@ The health endpoint is available at `GET http://localhost:3000/api/health` and r
   "message": "Smart Website Monitoring API is running"
 }
 ```
+
+## Website URL safety
+
+Website creation and URL updates accept only normalized HTTP or HTTPS URLs. The API rejects URL credentials, local-only hostnames, and literal IPv4 or IPv6 addresses in private, loopback, link-local, multicast, or reserved ranges. No outbound request or DNS lookup is made when a website is saved.
+
+These input checks do not prevent DNS rebinding or a public hostname resolving to a private address later. Before Phase 2 monitoring makes any network connection, its HTTP processor must resolve the hostname immediately before connecting, reject the destination if any resolved address is not publicly routable, and connect only to a validated address while preserving correct TLS hostname verification. It must disable automatic redirects or validate every redirect destination with the same checks before following it. DNS results must not be trusted from website creation time.

@@ -78,6 +78,10 @@ export async function loginUser(input) {
   const user = await User.findOne({ email: normalizeEmail(input.email) }).select('+password');
   const passwordMatches = user ? await bcrypt.compare(input.password, user.password) : false;
 
+  if(!user){
+    throw createHttpError(401, 'Account does not Exists.');
+  }
+
   if (!passwordMatches) {
     throw createHttpError(401, 'Invalid email or password.');
   }
