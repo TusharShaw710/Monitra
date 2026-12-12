@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 
 export function notFoundHandler(req, res, next) {
   res.status(404).json({
@@ -7,19 +8,21 @@ export function notFoundHandler(req, res, next) {
 }
 
 export function errorHandler(err, req, res, next) {
+  const isMongooseValidationError = err instanceof mongoose.Error.ValidationError;
   const candidateStatusCode = err.statusCode ?? err.status;
-  const statusCode =
-    Number.isInteger(candidateStatusCode) &&
-    candidateStatusCode >= 400 &&
-    candidateStatusCode < 600
+  const statusCode = isMongooseValidationError
+    ? 400
+    : Number.isInteger(candidateStatusCode) && candidateStatusCode >= 400 && candidateStatusCode < 600
       ? candidateStatusCode
       : 500;
 
   const message = err.type === 'entity.parse.failed'
     ? 'Malformed JSON request body.'
-    : statusCode === 500
-      ? 'Internal server error'
-      : err.message || 'Request failed.';
+    : isMongooseValidationError
+      ? 'One or more fields failed validation.'
+      : statusCode === 500
+        ? 'Internal server error'
+        : err.message || 'Request failed.';
 
   if (statusCode === 500) {
     // Avoid logging raw errors that may contain database URLs or request secrets.

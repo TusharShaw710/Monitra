@@ -10,10 +10,10 @@ const monitoringSchema = new mongoose.Schema(
     interval: {
       type: Number,
       default: 300,
-      min: 1,
+      min: [60, 'Monitoring interval must be at least 60 seconds.'],
       validate: {
         validator: Number.isInteger,
-        message: 'Monitoring interval must be a positive whole number of seconds.',
+        message: 'Monitoring interval must be a whole number of seconds.',
       },
     },
   },

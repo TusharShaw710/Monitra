@@ -10,6 +10,17 @@ function createHttpError(statusCode, message) {
   return Object.assign(new Error(message), { statusCode });
 }
 
+function rejectUnknownFields(input, allowedFields) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw createHttpError(400, 'Request body must be a JSON object.');
+  }
+
+  const unknownField = Object.keys(input).find((field) => !allowedFields.includes(field));
+  if (unknownField) {
+    throw createHttpError(400, `Field '${unknownField}' is not allowed.`);
+  }
+}
+
 function normalizeEmail(email) {
   return email.trim().toLowerCase();
 }
@@ -52,6 +63,7 @@ function validateLogin({ email, password }) {
 }
 
 export async function registerUser(input) {
+  rejectUnknownFields(input, ['name', 'email', 'password']);
   validateRegistration(input);
   const email = normalizeEmail(input.email);
 
@@ -73,6 +85,7 @@ export async function registerUser(input) {
 }
 
 export async function loginUser(input) {
+  rejectUnknownFields(input, ['email', 'password']);
   validateLogin(input);
 
   const user = await User.findOne({ email: normalizeEmail(input.email) }).select('+password');

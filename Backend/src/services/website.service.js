@@ -27,8 +27,8 @@ function validateName(name) {
 }
 
 function validateInterval(interval) {
-  if (!Number.isInteger(interval) || interval < 1) {
-    throw createHttpError(400, 'Monitoring interval must be a positive whole number of seconds.');
+  if (!Number.isInteger(interval) || interval < 60) {
+    throw createHttpError(400, 'Monitoring interval must be a whole number of seconds and at least 60.');
   }
   return interval;
 }
